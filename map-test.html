@@ -46,6 +46,17 @@
       color: #0b1220;
     }
 
+    .card {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.card-changing {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
     .row {
       font-size: 13px;
       margin: 6px 0;
@@ -78,9 +89,25 @@ let map;
 let selectedMarker = null;
 
 function setCard(item) {
-  document.getElementById("company").innerText = item["Company name"] || "-";
-  document.getElementById("industry").innerText = item.Industry || "-";
-  document.getElementById("address").innerText = item.Adress || "-";
+
+  const card = document.querySelector(".card");
+
+  card.classList.add("card-changing");
+
+  setTimeout(() => {
+
+    document.getElementById("company").innerText =
+      item["Company name"] || "-";
+
+    document.getElementById("industry").innerText =
+      item.Industry || "-";
+
+    document.getElementById("address").innerText =
+      item.Adress || "-";
+
+    card.classList.remove("card-changing");
+
+  }, 150);
 }
 
 /* MARKER STYLE */
@@ -129,14 +156,16 @@ async function loadData() {
 
     if (isNaN(lat) || isNaN(lng)) return;
 
-    const marker = new google.maps.Marker({
-      position: { lat, lng },
-      map,
-      icon: getIcon(false)
-    });
+  const marker = new google.maps.Marker({
+  position: { lat, lng },
+  map,
+  icon: getIcon(false),
+  optimized: false
+});
 
     // ✔ HOVER (preview)
     marker.addListener("mouseover", () => {
+        console.log("HOVER IN");
 
       setCard(item);
       marker.setIcon(getIcon(true));
@@ -144,6 +173,7 @@ async function loadData() {
     });
 
     marker.addListener("mouseout", () => {
+        console.log("HOVER OUT");
 
       if (selectedMarker !== marker) {
         marker.setIcon(getIcon(false));
@@ -163,7 +193,10 @@ async function loadData() {
       setCard(item);
 
       map.panTo({ lat, lng });
-      map.setZoom(8);
+
+      setTimeout(() => {
+       map.setZoom(4);
+      }, 200);
 
       marker.setIcon(getIcon(true));
       marker.setZIndex(999);
