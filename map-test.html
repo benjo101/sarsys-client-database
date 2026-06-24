@@ -23,20 +23,20 @@
     /* FLOATING CARD */
     .card {
       position: absolute;
-      top: 24px;
-      right: 24px;
-      width: 340px;
+      top: 48px;
+      right: 48px;
+      width: 600px;
 
       background: rgba(171, 219, 239, 0.92);
       backdrop-filter: blur(14px);
 
-      border-radius: 18px;
-      padding: 18px;
+      border-radius: 20px;
+      padding: 22px;
 
       box-shadow: 0 25px 60px rgba(0,0,0,0.35);
       z-index: 999;
 
-      transition: all 0.2s ease;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
 
     .title {
@@ -45,6 +45,41 @@
       margin-bottom: 10px;
       color: #0b1220;
     }
+
+    .card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.brand {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #0b1220;
+}
+
+.subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(11, 18, 32, 0.65);
+  margin-top: 4px;
+}
+
+.divider {
+  width: 100%;
+  height: 2px;
+  margin-top: 10px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(11, 18, 32, 0.9),
+    rgba(11, 18, 32, 0.2),
+    transparent
+  );
+  border-radius: 2px;
+}
 
     .card {
   transition:
@@ -71,6 +106,15 @@
 <div id="map"></div>
 
 <div class="card">
+<div class="card-header">
+
+  <div class="brand">SARSYS</div>
+
+  <div class="subtitle">Hover over a company</div>
+
+  <div class="divider"></div>
+
+</div>
   <div class="title" id="company">Hover a marker</div>
   <div class="row" id="industry">—</div>
   <div class="row" id="address">—</div>
@@ -123,6 +167,36 @@ function getIcon(active) {
   };
 }
 
+function positionCard(lat, lng) {
+  const projection = map.getProjection();
+  if (!projection) return;
+
+  const point = projection.fromLatLngToPoint(
+    new google.maps.LatLng(lat, lng)
+  );
+
+  const scale = Math.pow(2, map.getZoom());
+
+  const worldPoint = {
+    x: point.x * scale,
+    y: point.y * scale
+  };
+
+  const mapDiv = map.getDiv();
+  const width = mapDiv.offsetWidth;
+
+  const card = document.querySelector(".card");
+
+  // enkel rule: höger / vänster
+  if (worldPoint.x > width * 0.6) {
+    card.style.right = "24px";
+    card.style.left = "auto";
+  } else {
+    card.style.left = "24px";
+    card.style.right = "auto";
+  }
+}
+
 function initMap() {
 
   map = new google.maps.Map(document.getElementById("map"), {
@@ -164,14 +238,15 @@ async function loadData() {
 });
 
     // ✔ HOVER (preview)
-    marker.addListener("mouseover", () => {
-        console.log("HOVER IN");
+  marker.addListener("mouseover", () => {
 
-      setCard(item);
-      marker.setIcon(getIcon(true));
-      marker.setZIndex(999);
-    });
+  setCard(item);
 
+  marker.setIcon(getIcon(true));
+  marker.setZIndex(999);
+
+  positionCard(lat, lng);
+});
     marker.addListener("mouseout", () => {
         console.log("HOVER OUT");
 
